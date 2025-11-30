@@ -184,9 +184,9 @@ function checkAnswer(choice){
 
     currentQ++;
     if(currentQ < questions.length){
-      timeoutIds.push(setTimeout(showQuestion, 4200)); // LONGER BUBBLE
+      timeoutIds.push(setTimeout(showQuestion, 4200));
     } else {
-      timeoutIds.push(setTimeout(showGlitchEnding, 4200)); // LONGER BUBBLE
+      timeoutIds.push(setTimeout(showGlitchEnding, 4200));
     }
   } else {
     wrongAnswerReset();
@@ -276,3 +276,22 @@ function showGlitchEnding(){
 function showFinalMessage(){
   questionEl.textContent="Well… you’ve won the challenge!\nLooks like you’ll have to stick around and watch my story grow to figure out my name.";
 }
+
+// ================ Start Button ==================
+document.getElementById("start-btn").onclick = ()=>{
+  // Hide the start page and show the game container
+  startPage.classList.add("hidden");
+  gameContainer.classList.remove("hidden");
+  
+  // Reset the quiz state and teeth positions
+  currentQ = 0;
+  falling = false;
+  bubbleEl.style.display = "none";
+  resetTeeth();
+  
+  // Display the first question
+  showQuestion();
+};
+</script>
+</body>
+</html>
