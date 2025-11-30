@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get to Know Me — Quiz</title>
+<style>
+:root{
+  --bg:#ff0000;
+  --accent:#88c2d0;
+  --text:#ffffff;
+  --danger-height:80px;
+}
+body{
+  margin:0;
+  height:100vh;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial, sans-serif;
+  overflow:hidden;
+  cursor:default;
+}
+#start-page, #game-container{
+  position:absolute;
+  width:100%;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  box-sizing:border-box;
+}
+#game-container.hidden, #start-page.hidden{
+  display:none;
+}
+button{
+  margin:8px;
+  padding:12px 24px;
+  font-size:16px;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  background:var(--accent);
+  color:#000;
+}
+button:hover{
+  background:#6faab4;
+}
+.bubble{
+  background:#000;
+  color:#fff;
+  padding:18px 26px;
+  margin-top:15px;
+  border-radius:14px;
+  max-width:480px;
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  display:none;
+  text-align:center;
+  line-height:1.45;
+  font-size:18px;
+}
+.teeth-row{
+  position:absolute;
+  left:0;
+  right:0;
+  height:var(--danger-height);
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  pointer-events:none;
+  z-index:100;
+}
+.teeth-row.top{top:0; align-items:flex-start;}
+.teeth-row.bottom{bottom:0; align-items:flex-end;}
+.tooth{
+  width:4vw;
+  max-width:40px;
+  height:auto;
+  transition: transform 0.7s ease, opacity 0.7s ease;
+}
+</style>
+</head>
+<body>
+
+<!-- Start Page -->
+<div id="start-page">
+  <h1>Get to Know Me — Quiz</h1>
+  <button id="start-btn">Start Quiz</button>
+</div>
+
+<!-- Game Container -->
+<div id="game-container" class="hidden">
+  <h2 id="question"></h2>
+  <div id="options"></div>
+  <div id="bubble" class="bubble"></div>
+</div>
+
+<!-- Teeth rows -->
+<div class="teeth-row top" id="top-teeth"></div>
+<div class="teeth-row bottom" id="bottom-teeth"></div>
+
+<script>
+// =============== Questions ===================
+const questions = [
+  { question:"1. What’s my favourite texture?", 
+    options:["A. Sticky","B. Creamy","C. Crunchy","D. Lumpy"], 
+    answer:"C", 
+    bubble:"My best friend has a big mouth and our favourite past time is competing for who can crunch the loudest. Usually it’s me." 
+  },
+  { question:"2. What’s my favourite food?", 
+    options:["A. Blue berries","B. I’m a carnivore","C. Cheese","D. Marshmallow"], 
+    answer:"A", 
+    bubble:"It's round, blue, crunchy and juicy! Who wouldn't love a blue berry." 
+  },
+  { question:"3. Who is my best friend in the herd?", 
+    options:["A. Demonoir","B. Riptide","C. Allison","D. Four"], 
+    answer:"D", 
+    bubble:"Four is my best friend, he has the biggest smile. Though with a big smile comes a big mouth." 
+  },
+  { question:"4. What’s my favourite color?", 
+    options:["A. Yellow","B. Red","C. Green","D. Blue"], 
+    answer:"D", 
+    bubble:"They say your favourite color says about you… Blue means calm, trustworthy, intellectual and loyal." 
+  },
+  { question:"5. What’s my secret talent?", 
+    options:["A. I can perfectly imitate any sound","B. I am stealthy","C. I can balance an apple on my head for the whole day","D. I can do magic"], 
+    answer:"A", 
+    bubble:"Well, with all these teeth I can make many different sounds." 
+  }
+];
+
+let currentQ = 0;
+let timeoutIds = [];
+let falling = false;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const bubbleEl = document.getElementById("bubble");
+const topTeeth = document.getElementById("top-teeth");
+const bottomTeeth = document.getElementById("bottom-teeth");
+const startPage = document.getElementById("start-page");
+const gameContainer = document.getElementById("game-container");
+
+// ================= Tooth Image ==================
+const toothSrc = "https://i.imgur.com/5Y9QOln.png";
+
+// ================ Teeth Setup ===================
+function createTeeth(row){
+  row.innerHTML = '';
+  for(let i=0;i<20;i++){
+    const img = document.createElement("img");
+    img.src = toothSrc;
+    img.classList.add("tooth");
+    row.appendChild(img);
+  }
+}
+createTeeth(topTeeth);
+createTeeth(bottomTeeth);
+
+// ================ Show Question ==================
+function showQuestion(){
+  bubbleEl.style.display = "none";
+  questionEl.textContent = questions[currentQ].question;
+  optionsEl.innerHTML = "";
+
+  questions[currentQ].options.forEach(opt=>{
+    const btn = document.createElement("button");
+    btn.textContent = opt;
+    btn.onclick = ()=>checkAnswer(opt.charAt(0));
+    optionsEl.appendChild(btn);
+  });
+}
+
+// ================ Check Answer ===================
+function checkAnswer(choice){
+  clearTimeouts();
+  const correct = questions[currentQ].answer;
+
+  if(choice === correct){
+    bubbleEl.textContent = questions[currentQ].bubble;
+    bubbleEl.style.display = "block";
+
+    currentQ++;
+    if(currentQ < questions.length){
+      timeoutIds.push(setTimeout(showQuestion, 4200)); // LONGER BUBBLE
+    } else {
+      timeoutIds.push(setTimeout(showGlitchEnding, 4200)); // LONGER BUBBLE
+    }
+  } else {
+    wrongAnswerReset();
+  }
+}
+
+// ================ Wrong Answer ===================
+function wrongAnswerReset(){
+  bubbleEl.textContent = "Oops! That’s wrong, you gotta start again hehe.";
+  bubbleEl.style.display = "block";
+
+  timeoutIds.push(setTimeout(()=>{
+    resetGameToStart();
+  },2000));
+}
+
+// ================ Reset Game =====================
+function resetGameToStart(){
+  clearTimeouts();
+  currentQ = 0;
+  falling = false;
+  bubbleEl.style.display = "none";
+  questionEl.textContent = "";
+  optionsEl.innerHTML = "";
+
+  resetTeeth();
+
+  startPage.classList.remove("hidden");
+  gameContainer.classList.add("hidden");
+}
+
+function clearTimeouts(){
+  timeoutIds.forEach(t => clearTimeout(t));
+  timeoutIds = [];
+}
+
+// ================ Tooth Fall =====================
+document.addEventListener("mousemove", (e)=>{
+  const y = e.clientY;
+  if((y < 80 || y > window.innerHeight - 80) && !falling){
+    falling = true;
+    fallTeethAnimation();
+  }
+});
+
+function fallTeethAnimation(){
+  const teeth = document.querySelectorAll(".tooth");
+  teeth.forEach(t=>{
+    t.style.transform = `translateY(${Math.random()*500 + 100}px) rotate(${Math.random()*720-360}deg)`;
+    t.style.opacity = 0;
+  });
+
+  setTimeout(()=>{
+    bubbleEl.textContent = "Oops! You touched his fragile teeth, now they’ve all fallen out and he’s mad at you.";
+    bubbleEl.style.display = "block";
+    timeoutIds.push(setTimeout(resetGameToStart,2000));
+  },700);
+}
+
+function resetTeeth(){
+  const teeth = document.querySelectorAll(".tooth");
+  teeth.forEach(t=>{
+    t.style.transform="translateY(0) rotate(0deg)";
+    t.style.opacity=1;
+  });
+}
+
+// ================ Glitch Ending ==================
+function showGlitchEnding(){
+  questionEl.textContent="Congrats on getting to know me!\nYou now know my name:";
+  optionsEl.innerHTML="";
+  bubbleEl.style.display="none";
+
+  const glitchText = ["N a—","Na—","N—","—","[ERROR: NAME NOT FOUND]"];
+  let i=0;
+
+  const glitchInterval = setInterval(()=>{
+    questionEl.textContent="Congrats on getting to know me!\nYou now know my name:\n"+glitchText[i];
+    i++;
+    if(i>=glitchText.length){
+      clearInterval(glitchInterval);
+      timeoutIds.push(setTimeout(showFinalMessage,1000));
+    }
+  },600);
+}
+
+function showFinalMessage(){
+  questionEl.textContent="Well… you’ve won the challenge!\nLooks like you’ll have to stick around and watch my story grow to figure out my name.";
+}
